@@ -1,0 +1,49 @@
+// Prisma schema for MySQL database to store user profiles, feedback and search history.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String           @id @db.VarChar(255)
+  firebaseUid   String?          @unique @db.VarChar(255)
+  email         String?          @db.VarChar(255)
+  firstName     String?          @db.VarChar(255)
+  lastName      String?          @db.VarChar(255)
+  theme         String?          @db.VarChar(32)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  feedback      Feedback[]
+  searchHistory SearchHistory[]
+}
+
+model Feedback {
+  id     Int      @id @default(autoincrement())
+  userId String?  @db.VarChar(255)
+  user   User?    @relation(fields: [userId], references: [id])
+  text   String   @db.Text
+  time   DateTime @default(now())
+}
+
+model SearchHistory {
+  id     Int      @id @default(autoincrement())
+  userId String?  @db.VarChar(255)
+  user   User?    @relation(fields: [userId], references: [id])
+  query  String   @db.Text
+  result String?  @db.Text
+  time   DateTime @default(now())
+}
+
+model Admin {
+  id        String   @id @default(cuid()) @db.VarChar(255)
+  email     String?  @db.VarChar(255)
+  name      String?  @db.VarChar(255)
+  apiKey    String   @unique @db.VarChar(255)
+  role      String?  @db.VarChar(64)
+  createdAt DateTime @default(now())
+}
+
